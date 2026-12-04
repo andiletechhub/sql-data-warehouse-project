@@ -1,297 +1,141 @@
 
 /*
 ===============================================================================
-    Stored Procedure: bronze.load_bronze
-    Description:      Loads CRM and ERP data into the Bronze Layer.
-                      Tracks individual table loading durations and total
-                      Bronze Layer execution duration.
+    Script:         Create Bronze Layer Tables
+    Database:       DataWarehouse
+    Schema:         bronze
+    Description:    Creates the Bronze Layer tables for CRM and ERP source data.
 
-    Source Systems:   CRM and ERP
-    Target Layer:    Bronze
-    Tables:           6
+    Source Systems:
+        - CRM (Customer Relationship Management)
+        - ERP (Enterprise Resource Planning)
+
+    Tables Created:
+        CRM:
+            1. crm_cust_info
+            2. crm_prd_info
+            3. crm_sales_details
+
+        ERP:
+            4. erp_loc_a101
+            5. erp_cust_az12
+            6. erp_px_cat_g1v2
 ===============================================================================
 */
 
-CREATE OR ALTER PROCEDURE bronze.load_bronze AS
-BEGIN
-    BEGIN TRY
-
-        DECLARE @StartTime DATETIME2;
-        DECLARE @EndTime DATETIME2;
-        DECLARE @DurationSeconds INT;
-
-        DECLARE @BatchStartTime DATETIME2 = SYSDATETIME();
-        DECLARE @BatchEndTime DATETIME2;
-        DECLARE @BatchDurationSeconds INT;
-
-        PRINT '================================================';
-        PRINT '              BRONZE LAYER LOAD                 ';
-        PRINT '================================================';
-
-        PRINT 'Batch Load Started At: '
-              + CONVERT(NVARCHAR(30), @BatchStartTime, 121);
-
-        PRINT '------------------------------------------------';
-        PRINT '              LOADING CRM TABLES                ';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.crm_cust_info
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.crm_cust_info';
-
-        TRUNCATE TABLE bronze.crm_cust_info;
-
-        PRINT '>> Inserting Data Into: bronze.crm_cust_info';
-
-        BULK INSERT bronze.crm_cust_info
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_crm\cust_info.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.crm_cust_info';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.crm_prd_info
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.crm_prd_info';
-
-        TRUNCATE TABLE bronze.crm_prd_info;
-
-        PRINT '>> Inserting Data Into: bronze.crm_prd_info';
-
-        BULK INSERT bronze.crm_prd_info
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_crm\prd_info.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.crm_prd_info';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.crm_sales_details
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.crm_sales_details';
-
-        TRUNCATE TABLE bronze.crm_sales_details;
-
-        PRINT '>> Inserting Data Into: bronze.crm_sales_details';
-
-        BULK INSERT bronze.crm_sales_details
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_crm\sales_details.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.crm_sales_details';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        PRINT '              LOADING ERP TABLES                ';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.erp_loc_a101
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.erp_loc_a101';
-
-        TRUNCATE TABLE bronze.erp_loc_a101;
-
-        PRINT '>> Inserting Data Into: bronze.erp_loc_a101';
-
-        BULK INSERT bronze.erp_loc_a101
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_erp\loc_a101.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.erp_loc_a101';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.erp_cust_az12
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.erp_cust_az12';
-
-        TRUNCATE TABLE bronze.erp_cust_az12;
-
-        PRINT '>> Inserting Data Into: bronze.erp_cust_az12';
-
-        BULK INSERT bronze.erp_cust_az12
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_erp\cust_az12.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.erp_cust_az12';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- LOAD TABLE: bronze.erp_px_cat_g1v2
-        -- =============================================
-
-        SET @StartTime = SYSDATETIME();
-
-        PRINT '>> Truncating Table: bronze.erp_px_cat_g1v2';
-
-        TRUNCATE TABLE bronze.erp_px_cat_g1v2;
-
-        PRINT '>> Inserting Data Into: bronze.erp_px_cat_g1v2';
-
-        BULK INSERT bronze.erp_px_cat_g1v2
-        FROM 'C:\Data Academy\sql-data-warehouse-project\datasets\source_erp\px_cat_g1v2.csv'
-        WITH (
-            FIRSTROW = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @EndTime = SYSDATETIME();
-
-        SET @DurationSeconds = DATEDIFF(SECOND, @StartTime, @EndTime);
-
-        PRINT '>> Successfully Loaded: bronze.erp_px_cat_g1v2';
-        PRINT '>> Load Duration: '
-              + CAST(@DurationSeconds AS NVARCHAR(20)) + ' Seconds';
-        PRINT '------------------------------------------------';
-
-
-        -- =============================================
-        -- TOTAL BRONZE LAYER EXECUTION SUMMARY
-        -- =============================================
-
-        SET @BatchEndTime = SYSDATETIME();
-
-        SET @BatchDurationSeconds =
-            DATEDIFF(SECOND, @BatchStartTime, @BatchEndTime);
-
-        PRINT '================================================';
-        PRINT '       BRONZE LAYER LOADED SUCCESSFULLY         ';
-        PRINT '================================================';
-
-        PRINT '--------------- EXECUTION SUMMARY -------------';
-
-        PRINT 'Start Time: '
-              + CONVERT(NVARCHAR(30), @BatchStartTime, 121);
-
-        PRINT 'End Time:   '
-              + CONVERT(NVARCHAR(30), @BatchEndTime, 121);
-
-        PRINT 'Total Load Duration: '
-              + CAST(@BatchDurationSeconds AS NVARCHAR(20))
-              + ' Seconds';
-
-        PRINT '================================================';
-
-
-    END TRY
-
-    BEGIN CATCH
-
-        SET @BatchEndTime = SYSDATETIME();
-
-        PRINT '================================================';
-        PRINT '          ERROR LOADING BRONZE LAYER            ';
-        PRINT '================================================';
-
-        PRINT 'Error Message: ' + ERROR_MESSAGE();
-
-        PRINT 'Error Number: '
-              + CAST(ERROR_NUMBER() AS NVARCHAR(10));
-
-        PRINT 'Error State: '
-              + CAST(ERROR_STATE() AS NVARCHAR(10));
-
-        PRINT 'Error Line: '
-              + CAST(ERROR_LINE() AS NVARCHAR(10));
-
-        PRINT '-----------------------------------------------';
-
-        PRINT 'Batch Start Time: '
-              + CONVERT(NVARCHAR(30), @BatchStartTime, 121);
-
-        PRINT 'Batch End Time: '
-              + CONVERT(NVARCHAR(30), @BatchEndTime, 121);
-
-        PRINT 'Total Duration: '
-              + CAST(
-                    DATEDIFF(SECOND, @BatchStartTime, @BatchEndTime)
-                    AS NVARCHAR(20)
-                ) + ' Seconds';
-
-        PRINT '================================================';
-
-        THROW;
-
-    END CATCH
-END;
+USE DataWarehouse;
 GO
 
 
--- Execute Bronze Layer Loading Procedure
-EXEC bronze.load_bronze;
+-- =============================================================================
+-- CRM TABLES
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.crm_cust_info
+-- Description: Stores customer demographic and registration information.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.crm_cust_info (
+    cst_id              INT,
+    cst_key             NVARCHAR(50),
+    cst_firstname       NVARCHAR(50),
+    cst_lastname        NVARCHAR(50),
+    cst_material_status NVARCHAR(50),
+    cst_gndr            NVARCHAR(50),
+    cst_create_date     DATE
+);
+GO
+
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.crm_prd_info
+-- Description: Stores product details, costs, categories and validity dates.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.crm_prd_info (
+    prd_id       INT,
+    prd_key      NVARCHAR(50),
+    prd_nm       NVARCHAR(50),
+    prd_cost     INT,
+    prd_line     NVARCHAR(50),
+    prd_start_dt DATETIME,
+    prd_end_dt   DATETIME
+);
+GO
+
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.crm_sales_details
+-- Description: Stores sales transaction, order, shipping and pricing details.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.crm_sales_details (
+    sls_ord_num  NVARCHAR(50),
+    sls_prd_key  NVARCHAR(50),
+    sls_cus_id   INT,
+    sls_order_dt INT,
+    sls_ship_dt  INT,
+    sls_due_dt   INT,
+    sls_sales    INT,
+    sls_quantity INT,
+    sls_price    INT
+);
+GO
+
+
+-- =============================================================================
+-- ERP TABLES
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.erp_loc_a101
+-- Description: Stores customer location and country information.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.erp_loc_a101 (
+    cid   NVARCHAR(50),
+    cntry NVARCHAR(50)
+);
+GO
+
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.erp_cust_az12
+-- Description: Stores ERP customer birth date and gender information.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.erp_cust_az12 (
+    cid   NVARCHAR(50),
+    bdate DATE,
+    gen   NVARCHAR(50)
+);
+GO
+
+
+-- -----------------------------------------------------------------------------
+-- Table: bronze.erp_px_cat_g1v2
+-- Description: Stores product category, subcategory and maintenance details.
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE bronze.erp_px_cat_g1v2 (
+    id          NVARCHAR(50),
+    cat         NVARCHAR(50),
+    subcat      NVARCHAR(50),
+    maintenance NVARCHAR(50)
+);
+GO
+
+
+-- =============================================================================
+-- BRONZE LAYER TABLE CREATION COMPLETED
+-- =============================================================================
+
+PRINT '================================================';
+PRINT '       BRONZE LAYER TABLES CREATED              ';
+PRINT '================================================';
+PRINT 'Total Tables Created: 6';
+PRINT 'CRM Tables: 3';
+PRINT 'ERP Tables: 3';
+PRINT '================================================';
 GO
