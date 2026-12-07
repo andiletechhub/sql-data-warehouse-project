@@ -1,57 +1,32 @@
-
 /*
 ===============================================================================
-    Script:         Create Bronze Layer Tables
-    Database:       DataWarehouse
-    Schema:         bronze
-    Description:    Creates the Bronze Layer tables for CRM and ERP source data.
-
-    Source Systems:
-        - CRM (Customer Relationship Management)
-        - ERP (Enterprise Resource Planning)
-
-    Tables Created:
-        CRM:
-            1. crm_cust_info
-            2. crm_prd_info
-            3. crm_sales_details
-
-        ERP:
-            4. erp_loc_a101
-            5. erp_cust_az12
-            6. erp_px_cat_g1v2
+DDL Script: Create Bronze Tables
+===============================================================================
+Script Purpose:
+    This script creates tables in the 'bronze' schema, dropping existing tables 
+    if they already exist.
+	  Run this script to re-define the DDL structure of 'bronze' Tables
 ===============================================================================
 */
 
-USE DataWarehouse;
+IF OBJECT_ID('bronze.crm_cust_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_cust_info;
 GO
-
-
--- =============================================================================
--- CRM TABLES
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- Table: bronze.crm_cust_info
--- Description: Stores customer demographic and registration information.
--- -----------------------------------------------------------------------------
 
 CREATE TABLE bronze.crm_cust_info (
     cst_id              INT,
     cst_key             NVARCHAR(50),
     cst_firstname       NVARCHAR(50),
     cst_lastname        NVARCHAR(50),
-    cst_material_status NVARCHAR(50),
+    cst_marital_status  NVARCHAR(50),
     cst_gndr            NVARCHAR(50),
     cst_create_date     DATE
 );
 GO
 
-
--- -----------------------------------------------------------------------------
--- Table: bronze.crm_prd_info
--- Description: Stores product details, costs, categories and validity dates.
--- -----------------------------------------------------------------------------
+IF OBJECT_ID('bronze.crm_prd_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_prd_info;
+GO
 
 CREATE TABLE bronze.crm_prd_info (
     prd_id       INT,
@@ -64,16 +39,14 @@ CREATE TABLE bronze.crm_prd_info (
 );
 GO
 
-
--- -----------------------------------------------------------------------------
--- Table: bronze.crm_sales_details
--- Description: Stores sales transaction, order, shipping and pricing details.
--- -----------------------------------------------------------------------------
+IF OBJECT_ID('bronze.crm_sales_details', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_sales_details;
+GO
 
 CREATE TABLE bronze.crm_sales_details (
     sls_ord_num  NVARCHAR(50),
     sls_prd_key  NVARCHAR(50),
-    sls_cus_id   INT,
+    sls_cust_id  INT,
     sls_order_dt INT,
     sls_ship_dt  INT,
     sls_due_dt   INT,
@@ -83,59 +56,35 @@ CREATE TABLE bronze.crm_sales_details (
 );
 GO
 
-
--- =============================================================================
--- ERP TABLES
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- Table: bronze.erp_loc_a101
--- Description: Stores customer location and country information.
--- -----------------------------------------------------------------------------
+IF OBJECT_ID('bronze.erp_loc_a101', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_loc_a101;
+GO
 
 CREATE TABLE bronze.erp_loc_a101 (
-    cid   NVARCHAR(50),
-    cntry NVARCHAR(50)
+    cid    NVARCHAR(50),
+    cntry  NVARCHAR(50)
 );
 GO
 
-
--- -----------------------------------------------------------------------------
--- Table: bronze.erp_cust_az12
--- Description: Stores ERP customer birth date and gender information.
--- -----------------------------------------------------------------------------
+IF OBJECT_ID('bronze.erp_cust_az12', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_cust_az12;
+GO
 
 CREATE TABLE bronze.erp_cust_az12 (
-    cid   NVARCHAR(50),
-    bdate DATE,
-    gen   NVARCHAR(50)
+    cid    NVARCHAR(50),
+    bdate  DATE,
+    gen    NVARCHAR(50)
 );
 GO
 
-
--- -----------------------------------------------------------------------------
--- Table: bronze.erp_px_cat_g1v2
--- Description: Stores product category, subcategory and maintenance details.
--- -----------------------------------------------------------------------------
+IF OBJECT_ID('bronze.erp_px_cat_g1v2', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_px_cat_g1v2;
+GO
 
 CREATE TABLE bronze.erp_px_cat_g1v2 (
-    id          NVARCHAR(50),
-    cat         NVARCHAR(50),
-    subcat      NVARCHAR(50),
-    maintenance NVARCHAR(50)
+    id           NVARCHAR(50),
+    cat          NVARCHAR(50),
+    subcat       NVARCHAR(50),
+    maintenance  NVARCHAR(50)
 );
-GO
-
-
--- =============================================================================
--- BRONZE LAYER TABLE CREATION COMPLETED
--- =============================================================================
-
-PRINT '================================================';
-PRINT '       BRONZE LAYER TABLES CREATED              ';
-PRINT '================================================';
-PRINT 'Total Tables Created: 6';
-PRINT 'CRM Tables: 3';
-PRINT 'ERP Tables: 3';
-PRINT '================================================';
 GO
